@@ -4,6 +4,8 @@ dev:
 	uv sync --locked
 
 check:
+	uv run --locked ruff format --check src tests scripts
+	uv run --locked ruff check src tests scripts
 	uv run --locked mypy
 	uv run --locked ty check src tests
 

@@ -3,13 +3,13 @@
 import hashlib
 import html
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
@@ -63,10 +63,16 @@ with tempfile.TemporaryDirectory(prefix="typed-registry-release-") as temporary:
     for artifact in sorted(wheels + sdists):
         digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
         checksums.append(f"{digest}  {artifact.name}\n")
-        url = f"https://github.com/denismaciel/typed-registry/releases/download/{TAG}/{artifact.name}"
-        links.append(f'<a href="{html.escape(url)}#sha256={digest}">{html.escape(artifact.name)}</a><br>')
+        url = (
+            f"https://github.com/denismaciel/typed-registry/releases/download/{TAG}/{artifact.name}"
+        )
+        links.append(
+            f'<a href="{html.escape(url)}#sha256={digest}">{html.escape(artifact.name)}</a><br>'
+        )
     (built / "SHA256SUMS").write_text("".join(checksums))
-    (built / "index.html").write_text("<!DOCTYPE html>\n<html><body>\n" + "\n".join(links) + "\n</body></html>\n")
+    (built / "index.html").write_text(
+        "<!DOCTYPE html>\n<html><body>\n" + "\n".join(links) + "\n</body></html>\n"
+    )
     destination = ROOT / "dist" / "release"
     if destination.exists():
         shutil.rmtree(destination)

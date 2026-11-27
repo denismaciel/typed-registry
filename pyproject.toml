@@ -24,11 +24,14 @@ Repository = "https://github.com/denismaciel/typed-registry"
 Issues = "https://github.com/denismaciel/typed-registry/issues"
 
 [dependency-groups]
-dev = ["pytest>=8", "mypy>=1.15", "ty>=0.0.1a1"]
+dev = ["pytest>=8", "mypy>=1.15", "ruff>=0.16,<1", "ty>=0.0.1a1"]
 
 [build-system]
 requires = ["uv_build==0.12.4"]
 build-backend = "uv_build"
+
+[tool.uv]
+required-version = "==0.12.4"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -37,3 +40,10 @@ python_files = ["*_test.py"]
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "RUF"]
