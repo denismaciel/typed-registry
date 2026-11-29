@@ -22,14 +22,47 @@ if TAG != f"v{VERSION}":
 SMOKE = """
 from importlib.metadata import version
 from importlib.resources import files
-from typed_registry import MissingServiceError, ServiceRegistry, ServiceToken
+from typing import Final
+from typed_registry import (
+    DuplicateServiceError,
+    FrozenRegistryError,
+    MissingServiceError,
+    OptionalToken,
+    ServiceRegistry,
+    ServiceToken,
+)
 assert version('typed-registry') == EXPECTED_VERSION
 assert files('typed_registry').joinpath('py.typed').is_file()
+class Catalogue:
+    service: Final = ServiceToken[str]()
+    optional: Final = OptionalToken[int]()
+assert Catalogue.service.name == 'Catalogue.service'
+assert Catalogue.optional.name == 'Catalogue.optional'
 registry = ServiceRegistry()
-token = ServiceToken[str]('service')
-token.register(registry, 'first')
-token.register(registry, 'replacement')
-assert registry.get(token) == 'replacement'
+Catalogue.service.register(registry, 'first')
+try:
+    Catalogue.service.register(registry, 'second')
+except DuplicateServiceError as error:
+    assert error.service_name == 'Catalogue.service'
+else:
+    raise AssertionError('duplicate register must fail')
+Catalogue.service.override(registry, 'replacement')
+assert Catalogue.service in registry
+assert registry.get(Catalogue.service) == 'replacement'
+assert registry.get(Catalogue.optional) is None
+assert registry.get_optional(Catalogue.service) == 'replacement'
+registry.freeze()
+assert registry.frozen is True
+try:
+    Catalogue.optional.register(registry, 1)
+except FrozenRegistryError:
+    pass
+else:
+    raise AssertionError('frozen registry must reject register')
+clone = registry.copy()
+assert clone.frozen is False
+Catalogue.optional.register(clone, 42)
+assert clone.get(Catalogue.optional) == 42
 try:
     registry.get(ServiceToken[str]('service'))
 except MissingServiceError as error:

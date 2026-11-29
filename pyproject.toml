@@ -1,6 +1,6 @@
 [project]
 name = "typed-registry"
-version = "0.1.1"
+version = "0.2.0"
 description = "A tiny, fully typed service registry for Python application composition"
 readme = "README.md"
 license = "MIT"
